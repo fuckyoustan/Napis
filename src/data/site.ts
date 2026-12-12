@@ -26,7 +26,7 @@ export const profile = {
   eyebrow: "Self-Taught Programmer",
   heroTitle: "I write Android performance modules.",
   heroDesc:
-    "Written from Jepara. Currently learning Shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
+    "Based in Jepara. Currently learning Shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
   // Photo served from /profile.jpg (binary decoded from profile.jpg.b64 at build).
   photoUrl: "/profile.jpg",
   socials: [
