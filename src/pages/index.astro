@@ -236,7 +236,7 @@ const langIcons: Record<string, string> = {
     <footer>
       <p>&copy; 2026 {profile.name}</p>
       <div class="footer-links">
-        <a href="https://fuckyoustan.github.io/" target="_blank" rel="noopener noreferrer">Stan Portofolio</a>
+        <a href="https://fuckyoustan.github.io/" target="_blank" rel="noopener noreferrer">Stan Portfolio</a>
         <a href="https://fuckyoustan.github.io/PingPimp" target="_blank" rel="noopener noreferrer">PingPimp</a>
         <span class="footer-dot">·</span>
         <span>Built with Astro</span>
@@ -288,6 +288,22 @@ const langIcons: Record<string, string> = {
     (function () {
       const htmlEl = document.documentElement;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 0. Scroll restoration: browsers restore the saved offset before the icon
+      // and text fonts settle, so on refresh the hero card landed under the sticky
+      // header. Take over once, then align to the hash target (or top) after fonts load.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      const alignInitialScroll = () => {
+        const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+        if (target) {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      };
+      alignInitialScroll();
+      const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      fontsReady.then(() => requestAnimationFrame(alignInitialScroll));
       let repoData = [];
       try {
         repoData = JSON.parse(document.getElementById('repo-data').textContent);
