@@ -24,10 +24,9 @@ export const profile = {
   location: "Jepara, Indonesia",
   timezone: "UTC+7",
   eyebrow: "Self-Taught Programmer",
-  heroTitle:
-    "Building Android performance modules, and learning eight languages along the way.",
+  heroTitle: "I write Android performance modules.",
   heroDesc:
-    "I'm Muhammad Navis Ihsan, based in Jepara, Indonesia. I build Android system modules for thermal, network, and rendering tweaks, and I'm actively learning shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
+    "Based in Jepara. Currently learning Shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
   // Photo served from /profile.jpg (binary decoded from profile.jpg.b64 at build).
   photoUrl: "/profile.jpg",
   socials: [
