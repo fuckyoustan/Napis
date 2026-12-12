@@ -15,7 +15,17 @@ const { title, description } = Astro.props;
     <meta name="description" content={description ?? title} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#F6FBF7" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232D6A4F'/%3E%3Ctext x='50' y='70' font-family='system-ui,sans-serif' font-size='62' font-weight='800' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232D6A4F'/%3E%3Cstop offset='1' stop-color='%231B4332'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M28 32 L50 72 L72 32' stroke='white' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+    <script is:inline>
+      (function() {
+        try {
+          var t = localStorage.getItem('navis-theme');
+          var m = localStorage.getItem('navis-mode');
+          if (t) document.documentElement.setAttribute('data-theme', t);
+          if (m) document.documentElement.setAttribute('data-mode', m);
+        } catch(e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

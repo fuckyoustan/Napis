@@ -1,7 +1,6 @@
 // Profile + repository data for Muhammad Navis Ihsan's portfolio.
 // All repo data is fetched live from github.com/fuckyoustan via the GitHub plugin
 // (snapshot taken 2026-12-12). Descriptions are the user's own, used verbatim (R-38).
-import { photoDataUrl } from './photo';
 
 export interface Repo {
   name: string;
@@ -17,7 +16,7 @@ export interface Repo {
 
 export const profile = {
   name: "Muhammad Navis Ihsan",
-  monogram: "N",
+  monogram: "V",
   email: "muhnavis17@gmail.com",
   birthPlace: "Jakarta",
   birthDate: "07 Dec 2001",
@@ -29,8 +28,8 @@ export const profile = {
     "Building Android performance modules, and learning eight languages along the way.",
   heroDesc:
     "I'm Muhammad Navis Ihsan, based in Jepara, Indonesia. I build Android system modules for thermal, network, and rendering tweaks, and I'm actively learning shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
-  // Photo is the user-supplied image, inlined as a base64 data URL (see photo.ts).
-  photoUrl: photoDataUrl,
+  // Photo served from /profile.jpg (binary decoded from profile.jpg.b64 at build).
+  photoUrl: "/profile.jpg",
   socials: [
     { label: "Instagram", url: "https://www.instagram.com/napiies_", handle: "@napiies_" },
     { label: "WhatsApp", url: "https://wa.me/+6288216733546", handle: "+62 882-1673-3546" },
