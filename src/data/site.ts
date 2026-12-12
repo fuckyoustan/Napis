@@ -39,8 +39,8 @@ export const profile = {
   languages: ["Shell", "HTML", "Java", "CSS", "Python", "Kotlin", "Go", "Astro"],
 };
 
-// 6 repos selected by the user from github.com/fuckyoustan (the GitHub Pages and
-// profile-README meta repos excluded). Ordered by stars desc.
+// 8 repos from github.com/fuckyoustan (user-selected, excluding the GitHub Pages
+// and profile-README meta repos). Ordered by stars desc.
 export const repos: Repo[] = [
   {
     name: "PingPimp",
@@ -106,6 +106,28 @@ export const repos: Repo[] = [
     forks: 0,
     topics: [],
     updated_at: "2026-12-11T10:46:31Z",
+    homepage: null,
+  },
+  {
+    name: "Ultimate-Low-Memory-Killer-Engine",
+    description: "A lightweight userspace low-memory killer daemon for Android, written in pure C.",
+    html_url: "https://github.com/fuckyoustan/Ultimate-Low-Memory-Killer-Engine",
+    language: "C",
+    stars: 0,
+    forks: 0,
+    topics: [],
+    updated_at: "2026-12-12T00:00:00Z",
+    homepage: null,
+  },
+  {
+    name: "Acceleration-N-Utility",
+    description: "Because smooth is never enough.",
+    html_url: "https://github.com/fuckyoustan/Acceleration-N-Utility",
+    language: "Shell",
+    stars: 2,
+    forks: 0,
+    topics: [],
+    updated_at: "2026-04-18T07:09:13Z",
     homepage: null,
   },
 ];
