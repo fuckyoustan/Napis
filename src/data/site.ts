@@ -20,11 +20,11 @@ export const profile = {
   email: "muhnavis17@gmail.com",
   birthPlace: "Jakarta",
   birthDate: "07 Dec 2001",
-  education: "S1, Nahdlatul Ulama University, Jepara",
+  education: "Bachelor's in Islamic Religious Education, Nahdlatul Ulama University, Jepara",
   location: "Jepara, Indonesia",
   timezone: "UTC+7",
   eyebrow: "Self-Taught Programmer",
-  heroTitle: "I write Android performance modules.",
+  heroTitle: "Mobile developer focused on Android.",
   heroDesc:
     "Based in Jepara. Currently learning Shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
   // Photo served from /profile.jpg (binary decoded from profile.jpg.b64 at build).
