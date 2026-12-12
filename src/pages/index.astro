@@ -27,7 +27,7 @@ const langIcons: Record<string, string> = {
   Astro: 'public',
 };
 ---
-<Layout title={`${profile.name} | Self-Taught Programmer`} description={profile.heroDesc}>
+<Layout title={profile.name} description={profile.heroDesc}>
   <!-- JSON data for the modal (read by the inline script below) -->
   <script is:inline type="application/json" id="repo-data" set:html={JSON.stringify(repos)}></script>
 
@@ -35,7 +35,6 @@ const langIcons: Record<string, string> = {
   <div class="top-bar-wrapper">
     <header class="top-pill">
       <a href="#home" class="brand-link" aria-label={`${profile.name} home`}>
-        <span class="brand-monogram">{profile.monogram}</span>
         <span class="brand-name">{profile.name}</span>
       </a>
       <nav class="desktop-nav-links" aria-label="Primary navigation">
@@ -105,20 +104,7 @@ const langIcons: Record<string, string> = {
         </article>
 
         <div class="hero-side-stack">
-          <article class="status-card tilt-card reveal-3d" style="--stagger-delay: 120ms;">
-            <div class="status-top depth-2">
-              <span class="live-badge"><span class="pulse-dot"></span><span>Open to collab</span></span>
-              <svg class="organic-badge" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-                <path d="M50 3C57 3 61 12 68 14C75 16 84 10 89 16C94 22 88 31 90 38C92 45 99 50 96 57C93 64 83 64 79 70C75 76 77 86 69 88C61 90 57 82 50 82C43 82 39 90 31 88C23 86 25 76 21 70C17 64 7 64 4 57C1 50 8 45 10 38C12 31 6 22 11 16C16 10 25 16 32 14C39 12 43 3 50 3Z" />
-              </svg>
-            </div>
-            <div class="depth-1">
-              <h2 class="status-heading">Open to collaboration on Android mods, scripts, and web projects.</h2>
-              <p class="status-sub">Based in {profile.location}.</p>
-            </div>
-          </article>
-
-          <article class="metrics-card tilt-card reveal-3d" style="--stagger-delay: 190ms;">
+          <article class="metrics-card tilt-card reveal-3d" style="--stagger-delay: 120ms; flex: 1;">
             <div class="depth-1">
               <div class="metric-label">Learning</div>
               <div class="metric-value">{profile.languages.length} Languages</div>
@@ -126,7 +112,7 @@ const langIcons: Record<string, string> = {
             <div class="metric-divider"></div>
             <div class="depth-1" style="text-align: right;">
               <div class="metric-label">Location</div>
-              <div class="metric-value">Jakarta · UTC+7</div>
+              <div class="metric-value">Jepara · UTC+7</div>
             </div>
           </article>
         </div>
@@ -264,7 +250,7 @@ const langIcons: Record<string, string> = {
 
     <footer>
       <p>&copy; 2026 {profile.name}</p>
-      <p>Built with Astro, Material 3 Expressive</p>
+      <p>Built with Astro</p>
     </footer>
   </main>
 
@@ -469,7 +455,7 @@ const langIcons: Record<string, string> = {
       copyEmailBtn.addEventListener('click', triggerCopyEmail);
       mobileFabCopy.addEventListener('click', triggerCopyEmail);
 
-      // 8. Scrollspy
+      // 8. Scrollspy (with last-section bottom-detection + click-to-activate)
       const sections = document.querySelectorAll('section[id]');
       const allNavLinks = document.querySelectorAll('[data-nav]');
       function setActiveNav(id) {
@@ -477,12 +463,24 @@ const langIcons: Record<string, string> = {
           link.classList.toggle('active', link.getAttribute('data-nav') === id);
         });
       }
+      // Click a nav tab -> highlight immediately (fixes contact tab not activating)
+      allNavLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          setActiveNav(link.getAttribute('data-nav'));
+        });
+      });
       window.addEventListener('scroll', () => {
         let current = 'home';
         const offset = window.scrollY + 200;
         sections.forEach((sec) => {
           if (offset >= sec.offsetTop) current = sec.getAttribute('id');
         });
+        // At page bottom -> force-highlight the last section (contact)
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const docHeight = document.documentElement.scrollHeight;
+        if (scrollBottom >= docHeight - 60) {
+          current = sections[sections.length - 1].getAttribute('id');
+        }
         setActiveNav(current);
       }, { passive: true });
     })();
