@@ -103,19 +103,6 @@ const langIcons: Record<string, string> = {
           </div>
         </article>
 
-        <div class="hero-side-stack">
-          <article class="metrics-card tilt-card reveal-3d" style="--stagger-delay: 120ms; flex: 1;">
-            <div class="depth-1">
-              <div class="metric-label">Learning</div>
-              <div class="metric-value">{profile.languages.length} Languages</div>
-            </div>
-            <div class="metric-divider"></div>
-            <div class="depth-1" style="text-align: right;">
-              <div class="metric-label">Location</div>
-              <div class="metric-value">Jepara · UTC+7</div>
-            </div>
-          </article>
-        </div>
       </div>
     </section>
 
@@ -169,15 +156,13 @@ const langIcons: Record<string, string> = {
           <article class="project-card tilt-card reveal-3d" data-language={repo.language} style={`--stagger-delay: ${60 + i * 45}ms;`}>
             <div>
               <div class:list={["project-visual", `visual-${visualCycle[i % 4]}`, "depth-1"]}>
-                <div class="visual-header">
-                  <span class="visual-pill">{repo.language}</span>
-                  <span>{repo.updated_at.slice(0, 4)}</span>
-                </div>
-                <div class="motif-bars">
-                  {barPattern[i % 4].map((h, j) => (
-                    <span style={`height: ${h}%; opacity: ${0.25 + j * 0.18};`}></span>
-                  ))}
-                </div>
+                <img
+                  class="project-banner-img"
+                  src={`https://opengraph.githubassets.com/1/fuckyoustan/${repo.name}`}
+                  alt={`${repo.name} GitHub info card`}
+                  width="460" height="245"
+                  loading="lazy"
+                />
               </div>
               <h3 class="project-title depth-2">{repo.name}</h3>
               <p class="project-summary depth-1">{repo.description}</p>
@@ -250,7 +235,12 @@ const langIcons: Record<string, string> = {
 
     <footer>
       <p>&copy; 2026 {profile.name}</p>
-      <p>Built with Astro</p>
+      <div class="footer-links">
+        <a href="https://fuckyoustan.github.io/" target="_blank" rel="noopener noreferrer">Stan Portofolio</a>
+        <a href="https://fuckyoustan.github.io/PingPimp" target="_blank" rel="noopener noreferrer">PingPimp</a>
+        <span class="footer-dot">·</span>
+        <span>Built with Astro</span>
+      </div>
     </footer>
   </main>
 
@@ -311,6 +301,7 @@ const langIcons: Record<string, string> = {
         dot.addEventListener('click', () => {
           const seed = dot.getAttribute('data-seed');
           htmlEl.setAttribute('data-theme', seed);
+          try { localStorage.setItem('navis-theme', seed); } catch (e) {}
           seedDots.forEach((d) => d.classList.remove('active'));
           dot.classList.add('active');
         });
@@ -322,8 +313,15 @@ const langIcons: Record<string, string> = {
       modeToggle.addEventListener('click', () => {
         const nextMode = htmlEl.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
         htmlEl.setAttribute('data-mode', nextMode);
+        try { localStorage.setItem('navis-mode', nextMode); } catch (e) {}
         modeIcon.textContent = nextMode === 'dark' ? 'light_mode' : 'dark_mode';
       });
+
+      // Init active states from the theme applied by the head script (localStorage)
+      const initTheme = htmlEl.getAttribute('data-theme') || 'sage';
+      const initMode = htmlEl.getAttribute('data-mode') || 'light';
+      seedDots.forEach((d) => d.classList.toggle('active', d.getAttribute('data-seed') === initTheme));
+      modeIcon.textContent = initMode === 'dark' ? 'light_mode' : 'dark_mode';
 
       // 3. 3D tilt + specular sheen
       if (!prefersReducedMotion) {
