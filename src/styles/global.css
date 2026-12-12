@@ -203,7 +203,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--md-sys-color-pr
   box-shadow: var(--ambient-shadow);
   transition: background-color 0.35s var(--md-sys-motion-emphasized);
 }
-.brand-link { display: inline-flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; border-radius: var(--md-sys-shape-pill); transition: transform 0.3s var(--md-sys-motion-spring); }
+.brand-link { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: var(--md-sys-shape-pill); transition: transform 0.3s var(--md-sys-motion-spring); }
 .brand-link:hover { transform: scale(1.03); }
 .brand-monogram {
   width: 34px; height: 34px; border-radius: var(--md-sys-shape-pill);
@@ -272,8 +272,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--md-sys-color-pr
 /* ==========================================================================
    HERO BENTO GRID
    ========================================================================== */
-section { scroll-margin-top: 96px; margin-bottom: 72px; }
-.hero-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; margin-top: 12px; }
+section { scroll-margin-top: 96px; margin-bottom: 64px; }
+.hero-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; margin-top: 12px; }
 @media (max-width: 840px) { .hero-grid { grid-template-columns: 1fr; } }
 .hero-main-card { background-color: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-xl); padding: 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
 @media (max-width: 600px) { .hero-main-card { padding: 28px 24px; border-radius: var(--md-sys-shape-lg); } }
@@ -298,7 +298,7 @@ section { scroll-margin-top: 96px; margin-bottom: 72px; }
 .btn-tonal { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border-radius: var(--md-sys-shape-pill); background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 14px; font-weight: 650; font-variation-settings: 'opsz' 14, 'ROND' 80; letter-spacing: -0.005em; transition: transform 0.3s var(--md-sys-motion-spring), background-color 0.25s ease; }
 .btn-tonal:hover { transform: translateY(-2px) scale(1.02); }
 .btn-tonal:active { transform: scale(0.97); }
-.hero-side-stack { display: flex; flex-direction: column; gap: 18px; }
+.hero-side-stack { display: flex; flex-direction: column; gap: 16px; }
 .status-card { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-radius: var(--md-sys-shape-xl); padding: 28px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
 @media (max-width: 600px) { .status-card { border-radius: var(--md-sys-shape-lg); } }
 .status-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -329,7 +329,7 @@ section { scroll-margin-top: 96px; margin-bottom: 72px; }
 /* ==========================================================================
    PROJECTS BENTO GRID
    ========================================================================== */
-.projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 @media (max-width: 760px) { .projects-grid { grid-template-columns: 1fr; } }
 .project-card { background-color: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-xl); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
 @media (max-width: 600px) { .project-card { border-radius: var(--md-sys-shape-lg); } }
@@ -362,7 +362,7 @@ section { scroll-margin-top: 96px; margin-bottom: 72px; }
 /* ==========================================================================
    ABOUT SECTION (new, user chose to add it)
    ========================================================================== */
-.about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+.about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
 @media (max-width: 840px) { .about-grid { grid-template-columns: 1fr; } }
 .about-card { background-color: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-xl); padding: 32px; }
 @media (max-width: 600px) { .about-card { border-radius: var(--md-sys-shape-lg); padding: 24px; } }
@@ -382,8 +382,8 @@ section { scroll-margin-top: 96px; margin-bottom: 72px; }
 .contact-copy { max-width: 520px; }
 .contact-title { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 750; font-variation-settings: 'opsz' 40, 'ROND' 50; line-height: 1.15; letter-spacing: -0.025em; margin: 6px 0 12px; }
 .contact-sub { font-size: 14.5px; opacity: 0.86; line-height: 1.6; }
-.contact-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-@media (max-width: 720px) { .contact-actions { width: 100%; align-items: stretch; } }
+.contact-actions { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+@media (max-width: 720px) { .contact-actions { width: 100%; align-items: center; } }
 .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .social-pill { padding: 8px 16px; border-radius: var(--md-sys-shape-pill); background-color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 10%, transparent); font-size: 12.5px; font-weight: 650; font-variation-settings: 'opsz' 12, 'ROND' 80; display: inline-flex; align-items: center; gap: 7px; transition: background-color 0.25s ease, transform 0.25s var(--md-sys-motion-spring); }
 .social-pill:hover { background-color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 18%, transparent); transform: translateY(-2px); }
