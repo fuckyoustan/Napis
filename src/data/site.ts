@@ -17,18 +17,18 @@ export interface Repo {
 
 export const profile = {
   name: "Muhammad Navis Ihsan",
-  monogram: "MNI",
+  monogram: "N",
   email: "muhnavis17@gmail.com",
   birthPlace: "Jakarta",
   birthDate: "07 Dec 2001",
   education: "S1, Nahdlatul Ulama University, Jepara",
-  location: "Jakarta, Indonesia",
+  location: "Jepara, Indonesia",
   timezone: "UTC+7",
   eyebrow: "Self-Taught Programmer",
   heroTitle:
     "Building Android performance modules, and learning eight languages along the way.",
   heroDesc:
-    "I'm Muhammad Navis Ihsan, based in Jakarta, Indonesia. I build Android system modules for thermal, network, and rendering tweaks, and I'm actively learning shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
+    "I'm Muhammad Navis Ihsan, based in Jepara, Indonesia. I build Android system modules for thermal, network, and rendering tweaks, and I'm actively learning shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
   // Photo is the user-supplied image, inlined as a base64 data URL (see photo.ts).
   photoUrl: photoDataUrl,
   socials: [
