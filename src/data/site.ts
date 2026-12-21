@@ -27,8 +27,8 @@ export const profile = {
   heroTitle: "Mobile developer focused on Android.",
   heroDesc:
     "Based in Jepara. Currently learning Shell, HTML, Java, CSS, Python, Kotlin, Go, and Astro.",
-  // Photo served from /profile.jpg (binary decoded from profile.jpg.b64 at build).
-  photoUrl: "/profile.jpg",
+  // Transparent cutout of the supplied portrait, background removed.
+  photoUrl: "/profile-cutout.webp",
   socials: [
     { label: "Instagram", url: "https://www.instagram.com/napiies_", handle: "@napiies_" },
     { label: "WhatsApp", url: "https://wa.me/+6288216733546", handle: "+62 882-1673-3546" },

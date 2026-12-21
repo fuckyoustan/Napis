@@ -865,28 +865,33 @@ function HeroSection() {
       <div className='ea-wrap ea-stage'>
         <div className='ea-canvas'>
           <div className='ea-figure'>
-            <h1 className='ea-name font-ea-display font-black uppercase'>
-              <span className='sr-only'>{fullName}</span>
-              <span className='ea-name-first text-ea-accent' aria-hidden='true'>
-                <MaskedWord text={NAME.first} delay={DELAYS.first} from='below' />
-              </span>
-              <span className='ea-name-last text-ea-ink' aria-hidden='true'>
-                <MaskedWord text={NAME.last} delay={DELAYS.last} from='above' reverse />
-              </span>
-            </h1>
+            <div className='ea-layer ea-layer-name'>
+              <h1 className='ea-name font-ea-display font-black uppercase'>
+                <span className='sr-only'>{fullName}</span>
+                <span className='ea-name-first text-ea-accent' aria-hidden='true'>
+                  <MaskedWord text={NAME.first} delay={DELAYS.first} from='below' />
+                </span>
+                <span className='ea-name-last text-ea-ink' aria-hidden='true'>
+                  <MaskedWord text={NAME.last} delay={DELAYS.last} from='above' reverse />
+                </span>
+              </h1>
+            </div>
             {PORTRAIT && (
-              <m.img
-                className='ea-portrait'
-                src={PORTRAIT.src}
-                alt={PORTRAIT.alt}
-                width={PORTRAIT.width}
-                height={PORTRAIT.height}
-                fetchPriority='high'
-                decoding='async'
-                initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.04 }}
-                animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-                transition={reveal(reduced, DELAYS.portrait, 1.2)}
-              />
+              <div className='ea-layer ea-layer-portrait'>
+                <m.img
+                  className='ea-portrait'
+                  src={PORTRAIT.src}
+                  alt={PORTRAIT.alt}
+                  width={PORTRAIT.width}
+                  height={PORTRAIT.height}
+                  fetchPriority='high'
+                  decoding='async'
+                  draggable={false}
+                  initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.035 }}
+                  animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
+                  transition={reveal(reduced, DELAYS.portrait, 1.2)}
+                />
+              </div>
             )}
           </div>
           <AuthorIntro />
@@ -1288,6 +1293,24 @@ const BLOCK_CSS = `
   position: relative;
   container-type: inline-size;
   min-width: 0;
+  --ea-portrait-top: clamp(4px, 1.5cqw, 14px);
+  --ea-sheet-width: clamp(220px, 64cqw, 360px);
+  --ea-sheet-height: clamp(248px, 76cqw, 320px);
+  --ea-sheet-gap: clamp(10px, 3cqw, 18px);
+}
+
+.ea-layer {
+  display: contents;
+}
+
+.ea-figure::after {
+  content: '';
+  display: block;
+  width: var(--ea-sheet-width);
+  height: var(--ea-sheet-height);
+  margin: var(--ea-sheet-gap) 0 0 auto;
+  border-radius: clamp(14px, 4cqw, 22px) clamp(14px, 4cqw, 22px) 0 0;
+  background: var(--color-ea-paper);
 }
 
 .ea-name {
@@ -1321,15 +1344,20 @@ const BLOCK_CSS = `
 
 .ea-portrait {
   display: block;
-  position: relative;
-  width: 60cqw;
-  height: auto;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  margin: 5cqw 0 0 auto;
-  border-radius: 12px;
-  box-shadow: 0 0 0 6px var(--color-ea-paper);
+  position: absolute;
+  z-index: 1;
+  top: var(--ea-portrait-top);
+  right: 10cqw;
+  width: auto;
+  height: calc(100% - var(--ea-portrait-top));
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: contain;
+  object-position: center bottom;
   filter: grayscale(1) contrast(1.05);
+  transform-origin: center bottom;
 }
 
 .ea-intro {
@@ -1425,10 +1453,6 @@ const BLOCK_CSS = `
       'intro book'
       'socials socials';
     column-gap: 32px;
-  }
-  .ea-portrait {
-    width: 44cqw;
-    margin-top: 2cqw;
   }
   .ea-intro {
     align-self: start;
@@ -1830,12 +1854,13 @@ const BLOCK_CSS = `
   .ea-canvas {
     --ea-u: max(min(100cqw / 1280, (100cqh - 24px) / 655), 100cqw / 1500);
     --ea-slack: max(0px, 100cqh - 690 * var(--ea-u));
-    --ea-top: calc(24 * var(--ea-u) + var(--ea-slack) * 0.3);
+    --ea-top: calc(22 * var(--ea-u) + var(--ea-slack) * 0.25);
     --ea-first-size: calc(182 * var(--ea-u));
     --ea-last-size: calc(132 * var(--ea-u));
-    --ea-last-top: calc(var(--ea-top) + var(--ea-first-size) * 0.72 + 26 * var(--ea-u));
-    --ea-last-base: calc(var(--ea-last-top) + var(--ea-last-size) * 0.72);
-    --ea-band: calc(var(--ea-last-base) + 30 * var(--ea-u));
+    --ea-first-bottom: calc(var(--ea-top) + 132 * var(--ea-u));
+    --ea-last-top: calc(var(--ea-first-bottom) + 22 * var(--ea-u));
+    --ea-last-base: calc(var(--ea-last-top) + 96 * var(--ea-u));
+    --ea-band: calc(var(--ea-last-base) + 46 * var(--ea-u));
     position: absolute;
     inset: 0;
     display: block;
@@ -1844,6 +1869,25 @@ const BLOCK_CSS = `
 
   .ea-figure {
     display: contents;
+  }
+
+  .ea-layer {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ea-layer-name {
+    z-index: 0;
+  }
+
+  .ea-layer-portrait {
+    z-index: 2;
+  }
+
+  .ea-figure::after {
+    display: none;
   }
 
   .ea-letter-mask {
@@ -1878,21 +1922,23 @@ const BLOCK_CSS = `
 
   .ea-portrait {
     position: absolute;
-    z-index: 1;
-    top: var(--ea-band);
-    right: 0;
-    width: calc(316 * var(--ea-u));
-    height: auto;
+    z-index: 2;
+    top: calc(var(--ea-top) + 40 * var(--ea-u));
+    right: auto;
+    bottom: auto;
+    left: calc(100% - 430 * var(--ea-u));
+    width: auto;
+    height: calc(100% - var(--ea-top) - 40 * var(--ea-u));
+    max-width: none;
     margin: 0;
-    border-radius: calc(14 * var(--ea-u));
-    box-shadow:
-      0 0 0 calc(7 * var(--ea-u)) var(--color-ea-paper),
-      0 calc(18 * var(--ea-u)) calc(36 * var(--ea-u)) calc(-18 * var(--ea-u)) rgb(0 0 0 / 0.35);
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: contain;
   }
 
   .ea-intro {
     position: absolute;
-    z-index: 2;
+    z-index: 3;
     top: var(--ea-band);
     left: 0;
     width: calc(250 * var(--ea-u));
@@ -1926,7 +1972,7 @@ const BLOCK_CSS = `
     position: absolute;
     z-index: 1;
     top: var(--ea-band);
-    left: calc(568 * var(--ea-u));
+    left: calc(340 * var(--ea-u));
     width: calc(344 * var(--ea-u));
   }
 
@@ -1947,10 +1993,12 @@ const BLOCK_CSS = `
 
   .ea-socials {
     position: absolute;
-    z-index: 2;
+    z-index: 3;
     left: 0;
-    top: calc(var(--ea-last-base) + 306 * var(--ea-u));
-    gap: 0 calc(8 * var(--ea-u));
+    top: auto;
+    bottom: calc(28 * var(--ea-u));
+    width: calc(100% - 450 * var(--ea-u));
+    gap: calc(6 * var(--ea-u)) calc(8 * var(--ea-u));
     font-size: max(13px, 13 * var(--ea-u));
   }
 }
