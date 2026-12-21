@@ -11,17 +11,21 @@ import {
   useState,
   useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
+  type SVGProps,
 } from 'react'
 import {
+  animate,
   AnimatePresence,
   domAnimation,
   LazyMotion,
   m,
+  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
 } from 'motion/react'
+import type { MotionStyle } from 'motion/react'
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -105,8 +109,20 @@ const REST = { rotateY: -24, rotateX: 6 } as const
 
 const MEDIA = {
   finePointer: '(hover: hover) and (pointer: fine)',
+  composition: '(min-width: 1024px) and (min-aspect-ratio: 5 / 4)',
   reducedMotion: '(prefers-reduced-motion: reduce)',
 } as const
+
+const DEPTH = { first: 6, last: 9, portrait: 14 } as const
+const SPOTLIGHT = { radius: 145, readyAfter: 2.1 } as const
+const CURSOR = { dot: 10, ring: 44, disc: 72, readLabel: 'Click' } as const
+
+// Slow and heavy, so the layers ease after the cursor instead of tracking it
+const DEPTH_SPRING = { stiffness: 50, damping: 18, mass: 0.9 }
+// Quick but soft, so the spotlight glides with the cursor rather than snapping to it
+const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
+// The ring trails the dot a little, so the pair reads as ink and the light it throws
+const TRAIL_SPRING = { stiffness: 420, damping: 34, mass: 0.5 }
 
 const DEFAULT_BRAND = { name: 'Navis', href: '#top' }
 const DEFAULT_NAV_LINKS: { left: EliasNavItem[]; right: EliasNavItem[] } = { left: [], right: [] }
@@ -198,6 +214,119 @@ function useActiveSection(hrefs: string[]) {
   }, [key])
 
   return active
+}
+
+/* ------------------------------------------------------------------ */
+/*  Ink cursor and duotone filters                                      */
+/* ------------------------------------------------------------------ */
+
+type CursorMode = 'dot' | 'link' | 'read'
+
+function modeFor(target: EventTarget | null): CursorMode {
+  if (!(target instanceof Element)) return 'dot'
+  if (target.closest('.ea-book-frame')) return 'read'
+  if (target.closest('a, button')) return 'link'
+  return 'dot'
+}
+
+/**
+ * The ink filters. Duotone maps the portrait onto the active theme's page, ink and accent colours;
+ * outline keeps only a 2px band inside the letters so the twin name reads as an editor's proof.
+ */
+function AuthorInkFilters() {
+  return (
+    <svg className='ea-ink-filters' width='0' height='0' aria-hidden='true' focusable='false'>
+      <filter id='ea-ink-duotone' colorInterpolationFilters='sRGB'>
+        <feColorMatrix
+          in='SourceGraphic'
+          type='matrix'
+          values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2126 0.7152 0.0722 0 0'
+          result='ea-lum'
+        />
+        <feFlood className='ea-ink-duotone-hi' result='ea-hi' />
+        <feComposite in='ea-hi' in2='ea-lum' operator='in' result='ea-hi-lum' />
+        <feFlood className='ea-ink-duotone-lo' result='ea-lo' />
+        <feComposite in='ea-hi-lum' in2='ea-lo' operator='over' result='ea-duo' />
+        <feComposite in='ea-duo' in2='SourceAlpha' operator='in' />
+      </filter>
+      <filter id='ea-ink-outline'>
+        <feMorphology in='SourceAlpha' operator='erode' radius='2' result='ea-inside' />
+        <feComposite in='SourceGraphic' in2='ea-inside' operator='out' />
+      </filter>
+    </svg>
+  )
+}
+
+/**
+ * The hero's cursor: an ink dot rimmed in the page colour, opening into a ring over links and a
+ * solid disc labelled "Click" over the book.
+ */
+function InkCursor() {
+  const [mode, setMode] = useState<CursorMode>('dot')
+  const rootRef = useRef<HTMLDivElement>(null)
+  const modeRef = useRef<CursorMode>('dot')
+  const x = useMotionValue(-100)
+  const y = useMotionValue(-100)
+  const visible = useMotionValue(0)
+  const trailX = useSpring(x, TRAIL_SPRING)
+  const trailY = useSpring(y, TRAIL_SPRING)
+
+  useEffect(() => {
+    const hero = rootRef.current?.parentElement
+    if (!hero) return
+
+    const handleMove = (event: PointerEvent) => {
+      const rect = hero.getBoundingClientRect()
+      const next = modeFor(event.target)
+      x.set(event.clientX - rect.left)
+      y.set(event.clientY - rect.top)
+      visible.set(1)
+      if (next !== modeRef.current) {
+        modeRef.current = next
+        setMode(next)
+      }
+    }
+    const handleLeave = () => visible.set(0)
+
+    hero.addEventListener('pointermove', handleMove, { passive: true })
+    hero.addEventListener('pointerleave', handleLeave)
+    return () => {
+      hero.removeEventListener('pointermove', handleMove)
+      hero.removeEventListener('pointerleave', handleLeave)
+    }
+  }, [x, y, visible])
+
+  return (
+    <div ref={rootRef} aria-hidden='true' className='ea-cursor'>
+      <m.div className='absolute top-0 left-0' style={{ x: trailX, y: trailY, opacity: visible }}>
+        <m.div
+          className='ea-cursor-ring absolute rounded-full'
+          style={{ width: CURSOR.ring, height: CURSOR.ring, left: -CURSOR.ring / 2, top: -CURSOR.ring / 2 }}
+          initial={{ transform: 'scale(0.2)', opacity: 0 }}
+          animate={mode === 'link' ? { transform: 'scale(1)', opacity: 1 } : { transform: 'scale(0.2)', opacity: 0 }}
+          transition={{ duration: 0.35, ease: EASE }}
+        />
+        <m.div
+          className='ea-cursor-disc absolute grid place-items-center rounded-full'
+          style={{ width: CURSOR.disc, height: CURSOR.disc, left: -CURSOR.disc / 2, top: -CURSOR.disc / 2 }}
+          initial={{ transform: 'scale(0)', opacity: 0 }}
+          animate={mode === 'read' ? { transform: 'scale(1)', opacity: 1 } : { transform: 'scale(0)', opacity: 0 }}
+          transition={{ duration: 0.4, ease: EASE }}
+        >
+          {CURSOR.readLabel}
+        </m.div>
+      </m.div>
+
+      <m.div className='absolute top-0 left-0' style={{ x, y, opacity: visible }}>
+        <m.div
+          className='ea-cursor-dot absolute rounded-full'
+          style={{ width: CURSOR.dot, height: CURSOR.dot, left: -CURSOR.dot / 2, top: -CURSOR.dot / 2 }}
+          animate={{ transform: mode === 'dot' ? 'scale(1)' : mode === 'link' ? 'scale(0.5)' : 'scale(0)' }}
+          transition={{ duration: 0.3, ease: EASE }}
+        />
+      </m.div>
+    </div>
+  )
 }
 
 /* ------------------------------------------------------------------ */
@@ -835,9 +964,58 @@ function FeaturedBook() {
 function HeroSection() {
   const { BOOKS, SOCIAL_LINKS, NAME, PORTRAIT } = useElias()
   const reduced = useReduce()
+  const finePointer = useMediaQuery(MEDIA.finePointer)
+  const composition = useMediaQuery(MEDIA.composition)
   const sectionRef = useRef<HTMLElement>(null)
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const spotOpenRef = useRef(false)
+  const [spotReady, setSpotReady] = useState(false)
   const [onScreen, setOnScreen] = useState(true)
   const fullName = NAME.full || `${NAME.first} ${NAME.last}`
+
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
+  const depthX = useSpring(pointerX, DEPTH_SPRING)
+  const depthY = useSpring(pointerY, DEPTH_SPRING)
+  const firstX = useTransform(depthX, (value) => value * -DEPTH.first)
+  const firstY = useTransform(depthY, (value) => value * -DEPTH.first * 0.4)
+  const lastX = useTransform(depthX, (value) => value * -DEPTH.last)
+  const lastY = useTransform(depthY, (value) => value * -DEPTH.last * 0.3)
+  // The portrait moves sideways only, so its cut-off bottom edge never lifts off the hero's bottom edge
+  const portraitX = useTransform(depthX, (value) => value * DEPTH.portrait)
+
+  // Spotlight centre and radius, written into CSS variables the layer masks read
+  const spotX = useMotionValue(0)
+  const spotY = useMotionValue(0)
+  const spotRadius = useMotionValue(0)
+  const spotCentreX = useSpring(spotX, SPOT_SPRING)
+  const spotCentreY = useSpring(spotY, SPOT_SPRING)
+  const spotXVar = useMotionTemplate`${spotCentreX}px`
+  const spotYVar = useMotionTemplate`${spotCentreY}px`
+  const spotRadiusVar = useMotionTemplate`${spotRadius}px`
+  const spotStyle = {
+    '--ea-spot-x': spotXVar,
+    '--ea-spot-y': spotYVar,
+    '--ea-spot-r': spotRadiusVar,
+  } as MotionStyle
+
+  const depthActive = finePointer && !reduced
+  const spotActive = depthActive && composition && spotReady
+  const cursorActive = finePointer && !reduced
+
+  useEffect(() => {
+    if (reduced || !finePointer || !composition) return
+    const timer = window.setTimeout(() => setSpotReady(true), SPOTLIGHT.readyAfter * 1000)
+    return () => window.clearTimeout(timer)
+  }, [reduced, finePointer, composition])
+
+  useEffect(() => {
+    if (spotActive) return
+    spotOpenRef.current = false
+    pointerX.set(0)
+    pointerY.set(0)
+    spotRadius.set(0)
+  }, [spotActive, pointerX, pointerY, spotRadius])
 
   useEffect(() => {
     const el = sectionRef.current
@@ -859,25 +1037,85 @@ function HeroSection() {
     }
   }, [])
 
+  const handlePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!depthActive) return
+    pointerX.set((event.clientX / window.innerWidth) * 2 - 1)
+    pointerY.set((event.clientY / window.innerHeight) * 2 - 1)
+    if (!spotActive || !canvasRef.current) return
+
+    const rect = canvasRef.current.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    if (!spotOpenRef.current) {
+      spotOpenRef.current = true
+      // Fully closed, place it under the cursor first so it opens there instead of gliding over
+      if (spotRadius.get() < 1) {
+        spotCentreX.jump(x)
+        spotCentreY.jump(y)
+      }
+      animate(spotRadius, SPOTLIGHT.radius, { duration: 0.6, ease: EASE })
+    }
+    spotX.set(x)
+    spotY.set(y)
+  }
+
+  const handlePointerLeave = () => {
+    if (!depthActive) return
+    pointerX.set(0)
+    pointerY.set(0)
+    spotOpenRef.current = false
+    animate(spotRadius, 0, { duration: 0.45, ease: EASE })
+  }
+
   return (
-    <section ref={sectionRef} id='top' className='ea-hero bg-ea-page text-ea-ink font-ea-sans relative'>
+    <section
+      ref={sectionRef}
+      id='top'
+      className={cn('ea-hero bg-ea-page text-ea-ink font-ea-sans relative', cursorActive && 'ea-has-cursor')}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      <AuthorInkFilters />
+      {cursorActive && <InkCursor />}
       <HeroNavbar />
       <div className='ea-wrap ea-stage'>
-        <div className='ea-canvas'>
+        <m.div ref={canvasRef} className='ea-canvas' style={spotStyle}>
           <div className='ea-figure'>
-            <div className='ea-layer ea-layer-name'>
+            <div className='ea-layer ea-layer-name ea-layer-base'>
               <h1 className='ea-name font-ea-display font-black uppercase'>
                 <span className='sr-only'>{fullName}</span>
-                <span className='ea-name-first text-ea-accent' aria-hidden='true'>
+                <m.span
+                  className='ea-name-first text-ea-accent'
+                  aria-hidden='true'
+                  style={{ x: firstX, y: firstY }}
+                >
                   <MaskedWord text={NAME.first} delay={DELAYS.first} from='below' />
-                </span>
-                <span className='ea-name-last text-ea-ink' aria-hidden='true'>
+                </m.span>
+                <m.span
+                  className='ea-name-last text-ea-ink'
+                  aria-hidden='true'
+                  style={{ x: lastX, y: lastY }}
+                >
                   <MaskedWord text={NAME.last} delay={DELAYS.last} from='above' reverse />
-                </span>
+                </m.span>
               </h1>
             </div>
+
+            {spotActive && (
+              <div aria-hidden='true' className='ea-layer ea-layer-name ea-layer-ink'>
+                <div className='ea-name font-ea-display font-black uppercase'>
+                  <m.span className='ea-name-first ea-ink-first' style={{ x: firstX, y: firstY }}>
+                    {NAME.first}
+                  </m.span>
+                  <m.span className='ea-name-last ea-ink-last' style={{ x: lastX, y: lastY }}>
+                    {NAME.last}
+                  </m.span>
+                </div>
+              </div>
+            )}
+
             {PORTRAIT && (
-              <div className='ea-layer ea-layer-portrait'>
+              <div className='ea-layer ea-layer-portrait ea-layer-base'>
                 <m.img
                   className='ea-portrait'
                   src={PORTRAIT.src}
@@ -887,9 +1125,25 @@ function HeroSection() {
                   fetchPriority='high'
                   decoding='async'
                   draggable={false}
+                  style={{ x: portraitX }}
                   initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.035 }}
                   animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
                   transition={reveal(reduced, DELAYS.portrait, 1.2)}
+                />
+              </div>
+            )}
+
+            {spotActive && PORTRAIT && (
+              <div aria-hidden='true' className='ea-layer ea-layer-portrait ea-layer-ink'>
+                <m.img
+                  className='ea-portrait ea-ink-portrait'
+                  src={PORTRAIT.src}
+                  alt=''
+                  width={PORTRAIT.width}
+                  height={PORTRAIT.height}
+                  decoding='async'
+                  draggable={false}
+                  style={{ x: portraitX }}
                 />
               </div>
             )}
@@ -899,7 +1153,7 @@ function HeroSection() {
             {BOOKS.length > 0 && <FeaturedBook />}
           </OnScreenContext.Provider>
           {SOCIAL_LINKS.length > 0 && <SocialLinks />}
-        </div>
+        </m.div>
       </div>
     </section>
   )
@@ -1303,6 +1557,78 @@ const BLOCK_CSS = `
   display: contents;
 }
 
+.ea-ink-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ea-ink-duotone-hi {
+  flood-color: var(--color-ea-page);
+  flood-color: color-mix(in srgb, var(--color-ea-page) 88%, var(--md-sys-color-primary) 12%);
+}
+
+.ea-ink-duotone-lo {
+  flood-color: var(--color-ea-ink);
+}
+
+[data-mode='dark'] .ea-ink-duotone-hi {
+  flood-color: var(--color-ea-ink);
+  flood-color: color-mix(in srgb, var(--color-ea-ink) 88%, var(--md-sys-color-primary) 12%);
+}
+
+[data-mode='dark'] .ea-ink-duotone-lo {
+  flood-color: var(--color-ea-page);
+  flood-color: var(--md-sys-color-primary-container);
+}
+
+.ea-ink-first,
+.ea-ink-last {
+  color: var(--color-ea-accent);
+  filter: url(#ea-ink-outline);
+}
+
+.ea-ink-last {
+  color: var(--color-ea-ink);
+}
+
+.ea-ink-portrait {
+  filter: url(#ea-ink-duotone);
+}
+
+.ea-cursor {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ea-has-cursor,
+.ea-has-cursor * {
+  cursor: none;
+}
+
+.ea-cursor-ring {
+  border: 1.5px solid var(--color-ea-accent);
+}
+
+.ea-cursor-dot {
+  background: var(--color-ea-accent);
+  box-shadow: 0 0 0 2px var(--color-ea-page);
+}
+
+.ea-cursor-disc {
+  background: var(--color-ea-accent);
+  color: var(--color-ea-page);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 .ea-figure::after {
   content: '';
   display: block;
@@ -1356,7 +1682,6 @@ const BLOCK_CSS = `
   box-shadow: none;
   object-fit: contain;
   object-position: center bottom;
-  filter: grayscale(1) contrast(1.05);
   transform-origin: center bottom;
 }
 
@@ -1884,6 +2209,27 @@ const BLOCK_CSS = `
 
   .ea-layer-portrait {
     z-index: 2;
+  }
+
+  /* The originals are masked to everything outside the spotlight and the ink twins to the inside */
+  .ea-layer-base {
+    --ea-spot: radial-gradient(
+      circle var(--ea-spot-r, 0px) at var(--ea-spot-x, 0px) var(--ea-spot-y, 0px),
+      transparent calc(var(--ea-spot-r, 0px) - 1px),
+      #000 calc(var(--ea-spot-r, 0px) + 1px)
+    );
+    mask-image: var(--ea-spot);
+    -webkit-mask-image: var(--ea-spot);
+  }
+
+  .ea-layer-ink {
+    --ea-spot: radial-gradient(
+      circle var(--ea-spot-r, 0px) at var(--ea-spot-x, 0px) var(--ea-spot-y, 0px),
+      #000 calc(var(--ea-spot-r, 0px) + 1px),
+      transparent calc(var(--ea-spot-r, 0px) + 2px)
+    );
+    mask-image: var(--ea-spot);
+    -webkit-mask-image: var(--ea-spot);
   }
 
   .ea-figure::after {
