@@ -1,502 +1,78 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { profile, repos, languageFilters } from '../data/site.ts';
+import { Elias } from '../components/ui/elias-author-hero';
+import { PortfolioSections } from '../components/Sections';
+import { profile, repos } from '../data/site.ts';
 
-const visualCycle = ['primary', 'tertiary', 'secondary', 'surface'] as const;
-const barPattern = [
-  [36, 68, 52, 92],
-  [92, 52, 68, 36],
-  [52, 92, 36, 68],
-  [68, 36, 92, 52],
-];
-const navItems = [
-  { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'about', label: 'About', icon: 'person' },
-  { id: 'projects', label: 'Projects', icon: 'grid_view' },
-  { id: 'skills', label: 'Skills', icon: 'code' },
-  { id: 'contact', label: 'Contact', icon: 'mail' },
-];
-const langIcons: Record<string, string> = {
-  Shell: 'terminal',
-  HTML: 'code',
-  Java: 'coffee',
-  CSS: 'palette',
-  Python: 'data_object',
-  Kotlin: 'smartphone',
-  Go: 'rocket_launch',
-  Astro: 'public',
+const ART = ['days', 'lamp', 'path', 'sunrise'] as const;
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? '' : 's'}`;
+}
+
+const books = repos.map((repo, index) => ({
+  label: `${repo.language} · ${plural(repo.stars, 'star')}`,
+  title: repo.name,
+  coverLines: repo.name.split('-'),
+  art: ART[index % ART.length],
+  chapter: `${plural(repo.stars, 'star')} · ${plural(repo.forks, 'fork')}`,
+  chapterTitle: repo.name,
+  text: repo.description,
+  href: repo.html_url,
+}));
+
+const hero = {
+  brand: { name: 'Navis', href: '#top' },
+  navLinks: {
+    left: [
+      { label: 'About', href: '#about' },
+      { label: 'Projects', href: '#projects' },
+    ],
+    right: [
+      { label: 'Skills', href: '#skills' },
+      { label: 'Contact', href: '#contact' },
+    ],
+  },
+  navCta: { label: 'Email me', href: `mailto:${profile.email}` },
+  name: { first: 'Muhammad', last: 'Navis Ihsan', full: profile.name },
+  intro: {
+    roles: [profile.eyebrow, profile.location],
+    headline: ['Mobile developer', 'focused on Android.'],
+    description: profile.heroDesc,
+  },
+  portrait: {
+    src: profile.photoUrl,
+    alt: `${profile.name} wearing pink flower sunglasses and a white shirt, looking up`,
+    width: 600,
+    height: 600,
+  },
+  books,
+  bookCard: {
+    href: '#projects',
+    open: 'Open repository',
+    close: 'Close and show the next repository',
+  },
+  socialLinks: profile.socials.map((social) => ({
+    label: `${social.label} ${social.handle}`,
+    href: social.url,
+  })),
 };
 ---
+
 <Layout title={profile.name} description={profile.heroDesc}>
-  <!-- JSON data for the modal (read by the inline script below) -->
-  <script is:inline type="application/json" id="repo-data" set:html={JSON.stringify(repos)}></script>
-
-  <!-- TOP BAR -->
-  <div class="top-bar-wrapper">
-    <header class="top-pill">
-      <a href="#home" class="brand-link" aria-label={`${profile.name} home`}>
-        <span class="brand-name">{profile.name}</span>
-      </a>
-      <nav class="desktop-nav-links" aria-label="Primary navigation">
-        {navItems.map((item) => (
-          <a href={`#${item.id}`} data-nav={item.id} class:list={["desktop-nav-item", item.id === 'home' && 'active']}>{item.label}</a>
-        ))}
-      </nav>
-      <div class="theme-controls">
-        <div class="seed-group" role="group" aria-label="Color theme">
-          <button type="button" class="seed-dot active" data-seed="sage" title="Sage" aria-label="Sage theme"></button>
-          <button type="button" class="seed-dot" data-seed="terracotta" title="Terracotta" aria-label="Terracotta theme"></button>
-          <button type="button" class="seed-dot" data-seed="cobalt" title="Cobalt" aria-label="Cobalt theme"></button>
-        </div>
-        <button type="button" id="mode-toggle" class="mode-btn" aria-label="Toggle light or dark mode" title="Toggle light / dark">
-          <span class="material-symbols-rounded" id="mode-icon">dark_mode</span>
-        </button>
-      </div>
-    </header>
-  </div>
-
-  <!-- MOBILE BOTTOM DOCK -->
-  <div class="mobile-bottom-dock" role="navigation" aria-label="Mobile navigation">
-    <div class="m3e-bottom-pill">
-      {navItems.map((item) => (
-        <a href={`#${item.id}`} data-nav={item.id} class:list={["m3e-nav-tab", item.id === 'home' && 'active']} aria-label={item.label}>
-          <span class="material-symbols-rounded">{item.icon}</span>
-          <span class="m3e-nav-label">{item.label}</span>
-        </a>
-      ))}
-    </div>
-    <button type="button" id="mobile-fab-copy" class="m3e-companion-fab" aria-label="Copy email address" title="Copy email">
-      <span class="material-symbols-rounded">content_copy</span>
-    </button>
-  </div>
-
-  <main class="container">
-    <!-- HERO -->
-    <section id="home">
-      <div class="hero-grid">
-        <article class="hero-main-card tilt-card reveal-3d" style="--stagger-delay: 40ms;">
-          <div>
-            <div class="hero-profile-header">
-              <p class="hero-greeting depth-2">Hi, I'm <span>{profile.name}</span></p>
-              <div class="profile-frame-wrap depth-2">
-                <div class="profile-blob-bg" aria-hidden="true"></div>
-                {profile.photoUrl ? (
-                  <img class="profile-avatar" src={profile.photoUrl} alt={`Photo of ${profile.name}`} width="178" height="178" fetchpriority="high" />
-                ) : (
-                  <div class="profile-monogram" role="img" aria-label={`${profile.name} initials placeholder`}>{profile.monogram}</div>
-                )}
-              </div>
-            </div>
-            <div class="eyebrow-pill depth-2">
-              <span class="material-symbols-rounded is-filled-icon" style="font-size: 16px;">auto_awesome</span>
-              <span>{profile.eyebrow}</span>
-            </div>
-            <h1 class="hero-title depth-3">{profile.heroTitle}</h1>
-            <p class="hero-desc depth-1">{profile.heroDesc}</p>
-          </div>
-          <div class="hero-actions depth-2">
-            <a href="#projects" class="btn-filled">
-              <span>View projects</span>
-              <span class="material-symbols-rounded" style="font-size: 18px;">arrow_forward</span>
-            </a>
-            <a href="#contact" class="btn-tonal">Get in touch</a>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="about">
-      <div class="section-header reveal-3d">
-        <div>
-          <span class="section-kicker">About me</span>
-          <h2 class="section-title">Background</h2>
-        </div>
-      </div>
-      <div class="about-grid">
-        <article class="about-card tilt-card reveal-3d" style="--stagger-delay: 60ms;">
-          <div class="depth-1">
-            <p class="about-bio">I graduated from Nahdlatul Ulama University in Jepara with a degree in Islamic Religious Education. Programming caught my interest much earlier, in middle school.</p>
-            <p class="about-bio">HTML and JavaScript were my first languages, and I have taught myself everything since. Right now I'm building projects for rooted Android devices.</p>
-          </div>
-        </article>
-        <div class="about-facts">
-          <article class="about-fact tilt-card reveal-3d" style="--stagger-delay: 130ms;">
-            <div class="about-fact-label depth-1"><span class="material-symbols-rounded">school</span>Education</div>
-            <div class="about-fact-value depth-1">{profile.education}</div>
-          </article>
-          <article class="about-fact tilt-card reveal-3d" style="--stagger-delay: 190ms;">
-            <div class="about-fact-label depth-1"><span class="material-symbols-rounded">cake</span>Born</div>
-            <div class="about-fact-value depth-1">{profile.birthPlace}, {profile.birthDate}</div>
-          </article>
-          <article class="about-fact tilt-card reveal-3d" style="--stagger-delay: 250ms;">
-            <div class="about-fact-label depth-1"><span class="material-symbols-rounded">location_on</span>Based in</div>
-            <div class="about-fact-value depth-1">{profile.location}</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section id="projects">
-      <div class="section-header reveal-3d">
-        <div>
-          <span class="section-kicker">Open source</span>
-          <h2 class="section-title">Projects</h2>
-        </div>
-        <div class="filter-bar" role="tablist" aria-label="Filter projects by language">
-          {languageFilters.map((lang, i) => (
-            <button type="button" class:list={["filter-chip", i === 0 && 'active']} data-filter={lang}>{lang}</button>
-          ))}
-        </div>
-      </div>
-      <div class="projects-grid" id="projects-grid">
-        {repos.map((repo, i) => (
-          <article class="project-card tilt-card reveal-3d" data-language={repo.language} style={`--stagger-delay: ${60 + i * 45}ms;`}>
-            <div>
-              <div class:list={["project-visual", `visual-${visualCycle[i % 4]}`, "depth-1"]}>
-                <img
-                  class="project-banner-img"
-                  src={`https://opengraph.githubassets.com/1/fuckyoustan/${repo.name}`}
-                  alt={`${repo.name} GitHub info card`}
-                  width="460" height="245"
-                  loading="lazy"
-                />
-              </div>
-              <h3 class="project-title depth-2">{repo.name}</h3>
-              <p class="project-summary depth-1">{repo.description}</p>
-              <div class="project-meta">
-                <span><span class="material-symbols-rounded">star</span>{repo.stars}</span>
-                <span><span class="material-symbols-rounded">call_split</span>{repo.forks}</span>
-              </div>
-            </div>
-            <div class="depth-2">
-              {repo.topics.length > 0 && (
-                <div class="tag-row">
-                  {repo.topics.slice(0, 3).map((t) => <span class="tech-tag">{t}</span>)}
-                </div>
-              )}
-              <button type="button" class="btn-card-action open-modal-btn" data-project-index={i}>
-                <span>View details</span>
-                <span class="material-symbols-rounded" style="font-size: 17px;">north_east</span>
-              </button>
-            </div>
-          </article>
-        ))}
-        <div class="projects-empty" id="projects-empty">No public repos match this filter.</div>
-      </div>
-    </section>
-
-    <!-- SKILLS -->
-    <section id="skills">
-      <div class="section-header reveal-3d">
-        <div>
-          <span class="section-kicker">Currently learning</span>
-          <h2 class="section-title">Languages</h2>
-        </div>
-      </div>
-      <article class="about-card tilt-card reveal-3d" style="--stagger-delay: 60ms;">
-        <div class="depth-1">
-          <p class="about-bio" style="margin-bottom: 20px;">Eight languages I'm learning and building with.</p>
-          <div class="languages-grid">
-            {profile.languages.map((lang) => (
-              <span class="lang-chip">
-                <span class="material-symbols-rounded">{langIcons[lang] ?? 'code'}</span>
-                {lang}
-              </span>
-            ))}
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact">
-      <div class="contact-banner tilt-card reveal-3d">
-        <div class="contact-copy depth-1">
-          <span class="section-kicker" style="color: inherit; opacity: 0.78;">Get in touch</span>
-          <h2 class="contact-title">Want to work together or talk about Android?</h2>
-          <p class="contact-sub">Copy my email below, or find me on these platforms.</p>
-        </div>
-        <div class="contact-actions depth-2">
-          <button type="button" id="copy-email-btn" class="btn-filled">
-            <span class="material-symbols-rounded" style="font-size: 18px;">content_copy</span>
-            <span>{profile.email}</span>
-          </button>
-          <div class="social-links">
-            {profile.socials.map((s) => (
-              <a href={s.url} target="_blank" rel="noopener noreferrer" class="social-pill">{s.label}</a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <p>&copy; 2026 {profile.name}</p>
-      <div class="footer-links">
-        <a href="https://fuckyoustan.github.io/" target="_blank" rel="noopener noreferrer">Stan Portfolio</a>
-        <a href="https://fuckyoustan.github.io/PingPimp" target="_blank" rel="noopener noreferrer">PingPimp</a>
-        <span class="footer-dot">·</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Elias client:load {...hero} />
+  <main id="main">
+    <PortfolioSections client:load />
+  </main>
+  <footer class="np-footer">
+    <div class="np-wrap np-footer-inner">
+      <p>© 2026 {profile.name}</p>
+      <div class="np-footer-links">
+        <a href="https://fuckyoustan.github.io/" target="_blank" rel="noreferrer">Stan Portfolio</a>
+        <a href="https://fuckyoustan.github.io/PingPimp" target="_blank" rel="noreferrer">PingPimp</a>
         <span>Built with Astro</span>
       </div>
-    </footer>
-  </main>
-
-  <!-- PROJECT MODAL -->
-  <div id="project-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div>
-          <span id="modal-category" class="eyebrow-pill" style="margin-bottom: 10px;">Category</span>
-          <h3 id="modal-title" class="project-title" style="font-size: 24px;">Title</h3>
-        </div>
-        <button type="button" id="close-modal-btn" class="modal-close" aria-label="Close details">
-          <span class="material-symbols-rounded">close</span>
-        </button>
-      </div>
-      <div class="modal-block">
-        <div class="modal-block-title">Description</div>
-        <p id="modal-description" class="modal-block-text"></p>
-      </div>
-      <div class="modal-block">
-        <div class="modal-block-title">Details</div>
-        <p id="modal-details" class="modal-block-text"></p>
-      </div>
-      <div style="margin-top: 16px;">
-        <div class="modal-block-title" style="margin-bottom: 8px;">Topics</div>
-        <div id="modal-tags" class="tag-row" style="margin-bottom: 0;"></div>
-      </div>
-      <div class="modal-footer">
-        <a id="modal-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-filled">
-          <span>View on GitHub</span>
-          <span class="material-symbols-rounded" style="font-size: 18px;">open_in_new</span>
-        </a>
-        <button type="button" id="modal-done-btn" class="btn-tonal">Close</button>
-      </div>
     </div>
-  </div>
-
-  <!-- SNACKBAR -->
-  <div id="m3-snackbar" class="m3-snackbar" role="status" aria-live="polite">
-    <span class="material-symbols-rounded is-filled-icon" style="font-size: 18px;">check_circle</span>
-    <span>Email copied to clipboard.</span>
-  </div>
-
-  <script is:inline>
-    (function () {
-      const htmlEl = document.documentElement;
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // 0. Scroll restoration: browsers restore the saved offset before the icon
-      // and text fonts settle, so on refresh the hero card landed under the sticky
-      // header. Take over once, then align to the hash target (or top) after fonts load.
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      const alignInitialScroll = () => {
-        const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-        if (target) {
-          target.scrollIntoView({ block: 'start', behavior: 'instant' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }
-      };
-      alignInitialScroll();
-      const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-      fontsReady.then(() => requestAnimationFrame(alignInitialScroll));
-      let repoData = [];
-      try {
-        repoData = JSON.parse(document.getElementById('repo-data').textContent);
-      } catch (e) {
-        console.error('Failed to parse repo data', e);
-      }
-
-      // 1. Color seed switcher
-      const seedDots = document.querySelectorAll('.seed-dot');
-      seedDots.forEach((dot) => {
-        dot.addEventListener('click', () => {
-          const seed = dot.getAttribute('data-seed');
-          htmlEl.setAttribute('data-theme', seed);
-          try { localStorage.setItem('navis-theme', seed); } catch (e) {}
-          seedDots.forEach((d) => d.classList.remove('active'));
-          dot.classList.add('active');
-        });
-      });
-
-      // 2. Light / dark toggle
-      const modeToggle = document.getElementById('mode-toggle');
-      const modeIcon = document.getElementById('mode-icon');
-      modeToggle.addEventListener('click', () => {
-        const nextMode = htmlEl.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
-        htmlEl.setAttribute('data-mode', nextMode);
-        try { localStorage.setItem('navis-mode', nextMode); } catch (e) {}
-        modeIcon.textContent = nextMode === 'dark' ? 'light_mode' : 'dark_mode';
-      });
-
-      // Init active states from the theme applied by the head script (localStorage)
-      const initTheme = htmlEl.getAttribute('data-theme') || 'sage';
-      const initMode = htmlEl.getAttribute('data-mode') || 'light';
-      seedDots.forEach((d) => d.classList.toggle('active', d.getAttribute('data-seed') === initTheme));
-      modeIcon.textContent = initMode === 'dark' ? 'light_mode' : 'dark_mode';
-
-      // 3. 3D tilt + specular sheen
-      if (!prefersReducedMotion) {
-        document.querySelectorAll('.tilt-card').forEach((card) => {
-          let rafId = null;
-          const updateTilt = (clientX, clientY) => {
-            const rect = card.getBoundingClientRect();
-            const x = clientX - rect.left;
-            const y = clientY - rect.top;
-            const cx = rect.width / 2;
-            const cy = rect.height / 2;
-            const rotateX = ((y - cy) / cy) * -4.2;
-            const rotateY = ((x - cx) / cx) * 4.2;
-            card.style.setProperty('--pointer-x', x + 'px');
-            card.style.setProperty('--pointer-y', y + 'px');
-            card.style.transform = 'perspective(1000px) rotateX(' + rotateX.toFixed(2) + 'deg) rotateY(' + rotateY.toFixed(2) + 'deg) scale3d(1.01,1.01,1.01)';
-          };
-          card.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch') return;
-            card.classList.add('is-tilting');
-            if (rafId) cancelAnimationFrame(rafId);
-            rafId = requestAnimationFrame(() => updateTilt(e.clientX, e.clientY));
-          });
-          card.addEventListener('pointerleave', () => {
-            if (rafId) cancelAnimationFrame(rafId);
-            card.classList.remove('is-tilting');
-            card.style.transform = '';
-          });
-        });
-      }
-
-      // 4. Scroll reveal
-      const revealEls = document.querySelectorAll('.reveal-3d');
-      if ('IntersectionObserver' in window && !prefersReducedMotion) {
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              obs.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
-        revealEls.forEach((el) => obs.observe(el));
-      } else {
-        revealEls.forEach((el) => el.classList.add('is-visible'));
-      }
-
-      // 5. Project filter
-      const filterChips = document.querySelectorAll('.filter-chip');
-      const projectCards = document.querySelectorAll('.project-card');
-      const emptyState = document.getElementById('projects-empty');
-      filterChips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const filter = chip.getAttribute('data-filter');
-          filterChips.forEach((c) => c.classList.remove('active'));
-          chip.classList.add('active');
-          let visibleCount = 0;
-          projectCards.forEach((card) => {
-            const lang = card.getAttribute('data-language');
-            const show = filter === 'All' || lang === filter;
-            card.style.display = show ? 'flex' : 'none';
-            if (show) { visibleCount++; card.classList.add('is-visible'); }
-          });
-          if (emptyState) emptyState.classList.toggle('is-visible', visibleCount === 0);
-        });
-      });
-
-      // 6. Modal
-      const modal = document.getElementById('project-modal');
-      const closeBtn = document.getElementById('close-modal-btn');
-      const doneBtn = document.getElementById('modal-done-btn');
-      function openModal(idx) {
-        const r = repoData[idx];
-        if (!r) return;
-        document.getElementById('modal-category').textContent = r.language + ' · ' + r.updated_at.slice(0, 4);
-        document.getElementById('modal-title').textContent = r.name;
-        document.getElementById('modal-description').textContent = r.description;
-        document.getElementById('modal-details').textContent = r.stars + ' stars, ' + r.forks + ' forks. Last updated ' + r.updated_at.slice(0, 10) + '.';
-        const tagsBox = document.getElementById('modal-tags');
-        tagsBox.innerHTML = '';
-        if (r.topics && r.topics.length) {
-          r.topics.forEach((t) => {
-            const el = document.createElement('span');
-            el.className = 'tech-tag';
-            el.textContent = t;
-            tagsBox.appendChild(el);
-          });
-        } else {
-          tagsBox.textContent = 'No topics.';
-        }
-        document.getElementById('modal-github-link').setAttribute('href', r.html_url);
-        modal.classList.add('open');
-        closeBtn.focus();
-      }
-      function closeModal() { modal.classList.remove('open'); }
-      document.querySelectorAll('.open-modal-btn').forEach((btn) => {
-        btn.addEventListener('click', () => openModal(parseInt(btn.getAttribute('data-project-index'), 10)));
-      });
-      closeBtn.addEventListener('click', closeModal);
-      doneBtn.addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
-      });
-
-      // 7. Copy email
-      const copyEmailBtn = document.getElementById('copy-email-btn');
-      const mobileFabCopy = document.getElementById('mobile-fab-copy');
-      const snackbar = document.getElementById('m3-snackbar');
-      let snackbarTimer = null;
-      function triggerCopyEmail() {
-        const email = 'muhnavis17@gmail.com';
-        navigator.clipboard.writeText(email).then(() => {
-          clearTimeout(snackbarTimer);
-          snackbar.classList.add('show');
-          snackbarTimer = setTimeout(() => snackbar.classList.remove('show'), 3000);
-        }).catch(() => {
-          const temp = document.createElement('input');
-          temp.value = email;
-          document.body.appendChild(temp);
-          temp.select();
-          try { document.execCommand('copy'); } catch (e) {}
-          document.body.removeChild(temp);
-          clearTimeout(snackbarTimer);
-          snackbar.classList.add('show');
-          snackbarTimer = setTimeout(() => snackbar.classList.remove('show'), 3000);
-        });
-      }
-      copyEmailBtn.addEventListener('click', triggerCopyEmail);
-      mobileFabCopy.addEventListener('click', triggerCopyEmail);
-
-      // 8. Scrollspy (with last-section bottom-detection + click-to-activate)
-      const sections = document.querySelectorAll('section[id]');
-      const allNavLinks = document.querySelectorAll('[data-nav]');
-      function setActiveNav(id) {
-        allNavLinks.forEach((link) => {
-          link.classList.toggle('active', link.getAttribute('data-nav') === id);
-        });
-      }
-      // Click a nav tab -> highlight immediately (fixes contact tab not activating)
-      allNavLinks.forEach((link) => {
-        link.addEventListener('click', () => {
-          setActiveNav(link.getAttribute('data-nav'));
-        });
-      });
-      window.addEventListener('scroll', () => {
-        let current = 'home';
-        const offset = window.scrollY + 200;
-        sections.forEach((sec) => {
-          if (offset >= sec.offsetTop) current = sec.getAttribute('id');
-        });
-        // At page bottom -> force-highlight the last section (contact)
-        const scrollBottom = window.scrollY + window.innerHeight;
-        const docHeight = document.documentElement.scrollHeight;
-        if (scrollBottom >= docHeight - 60) {
-          current = sections[sections.length - 1].getAttribute('id');
-        }
-        setActiveNav(current);
-      }, { passive: true });
-    })();
-  </script>
+  </footer>
 </Layout>

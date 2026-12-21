@@ -1,4 +1,6 @@
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
 import fs from 'fs';
 import path from 'path';
 
@@ -27,7 +29,10 @@ function decodePhotoIntegration() {
 export default defineConfig({
   site: 'https://navis-portfolio.local',
   output: 'static',
-  integrations: [decodePhotoIntegration()],
+  integrations: [react(), decodePhotoIntegration()],
+  vite: {
+    plugins: [tailwindcss()]
+  },
   build: {
     inlineStylesheets: 'auto'
   },
