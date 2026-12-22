@@ -558,7 +558,14 @@ function HeroNavbar() {
             animate={{ y: '0%' }}
             transition={reveal(reduced, DELAYS.nav + 0.1, 0.9)}
           >
-            {BRAND.name}
+            <img
+              className='ea-brand-icon'
+              src='/navis-bird-icon.png'
+              alt=''
+              width={800}
+              height={800}
+              draggable={false}
+            />
           </m.span>
         </a>
         <ThemeControls className='ea-nav-controls' />
@@ -1274,6 +1281,17 @@ const BLOCK_CSS = `
   font-size: 24px;
   letter-spacing: -0.045em;
   text-decoration: none;
+}
+
+.ea-brand-icon {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+[data-mode='dark'] .ea-brand-icon {
+  filter: drop-shadow(0 0 1px var(--color-ea-ink));
 }
 
 .ea-nav-controls {
