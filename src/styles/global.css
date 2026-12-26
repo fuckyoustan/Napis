@@ -824,8 +824,10 @@
   background: rgb(0 0 0 / 0.55);
 }
 
-.np-dialog[open] {
-  animation: np-dialog-in 0.32s var(--md-sys-motion-emphasized);
+@media (prefers-reduced-motion: no-preference) {
+  .np-dialog[open] {
+    animation: np-dialog-in 0.32s var(--md-sys-motion-emphasized);
+  }
 }
 
 @keyframes np-dialog-in {
@@ -1184,30 +1186,6 @@
   font-size: 12px;
   letter-spacing: 0.03em;
   color: var(--md-sys-color-on-surface-variant);
-}
-
-.np-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 20px;
-}
-
-.np-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--md-sys-color-on-surface);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 4px;
-  transition: text-decoration-color 0.25s ease;
-}
-
-@media (hover: hover) {
-  .np-footer a:hover {
-    text-decoration-color: currentColor;
-  }
 }
 
 /* ==========================================================================

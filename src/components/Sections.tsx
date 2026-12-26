@@ -138,8 +138,8 @@ function ProjectsSection() {
               Projects
             </h2>
             <p className='np-section-note'>
-              {repos.length} public repositories from github.com/fuckyoustan: Android modules, utilities, and one Astro
-              template.
+              {repos.length} public repositories from github.com/fuckyoustan: Android apps, modules, utilities, and an
+              Astro template.
             </p>
           </div>
         </m.div>
@@ -283,6 +283,12 @@ function ProjectsSection() {
                 View on GitHub
                 <ArrowUpRightIcon aria-hidden='true' />
               </a>
+              {selected.homepage && (
+                <a className='np-btn np-btn--outline' href={selected.homepage} target='_blank' rel='noreferrer'>
+                  Website
+                  <ArrowUpRightIcon aria-hidden='true' />
+                </a>
+              )}
               <button type='button' className='np-btn np-btn--outline' onClick={() => dialogRef.current?.close()}>
                 Close
               </button>
