@@ -1,7 +1,3 @@
-// Profile + repository data for Muhammad Navis Ihsan's portfolio.
-// All repo data is fetched live from github.com/fuckyoustan via the GitHub plugin
-// (snapshot taken 2026-12-12). Descriptions are the user's own, used verbatim (R-38).
-
 export interface Repo {
   name: string;
   description: string;
@@ -38,8 +34,7 @@ export const profile = {
   languages: ["Shell", "HTML", "Java", "CSS", "Python", "Kotlin", "Go", "Astro"],
 };
 
-// 8 repos from github.com/fuckyoustan (user-selected, excluding the GitHub Pages
-// and profile-README meta repos). Ordered by stars desc.
+// The first project is featured. Each project's position determines its cover art.
 export const repos: Repo[] = [
   {
     name: "PingPimp",
@@ -50,7 +45,7 @@ export const repos: Repo[] = [
     forks: 7,
     topics: ["apatch-module", "app", "kernelsu-module", "ksu-module", "magisk-modules", "network", "network-tweak", "tweaks", "universal-module"],
     updated_at: "2026-12-08T07:57:23Z",
-    homepage: null,
+    homepage: "https://fuckyoustan.github.io/PingPimp",
   },
   {
     name: "Licking-Thermal",
@@ -128,6 +123,17 @@ export const repos: Repo[] = [
     topics: [],
     updated_at: "2026-04-18T07:09:13Z",
     homepage: null,
+  },
+  {
+    name: "SoNara",
+    description: "A YouTube and YouTube Music client for Android with ad-free playback, Google sign-in, and a floating player.",
+    html_url: "https://github.com/fuckyoustan/SoNara",
+    language: "Kotlin",
+    stars: 0,
+    forks: 0,
+    topics: [],
+    updated_at: "2026-12-22T21:40:43Z",
+    homepage: "https://appsonara.vercel.app/",
   },
 ];
 
